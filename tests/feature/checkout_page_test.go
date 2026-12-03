@@ -20,7 +20,7 @@ func TestCheckoutPageRenders(t *testing.T) {
 		AssertProp("event.id", event.ID).
 		AssertProp("event.name", "Beer and Code Conf 2026").
 		AssertProp("event.price_cents", 15000).
-		AssertProp("stats.total_tickets", 100).
+		AssertProp("stats.total_tickets", 1000).
 		AssertProp("stats.sold_tickets", 2).
 		AssertProp("stats.orders_count", 1).
 		AssertProp("stats.remaining_tickets", 98)

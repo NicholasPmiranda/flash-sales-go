@@ -28,7 +28,7 @@ func TestCheckoutCreatesOrderAndDecrementsStock(t *testing.T) {
 		"email":       "ana@example.com",
 		"quantity":    2,
 		"total_cents": 30000,
-	}).AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 98})
+	}).AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 998})
 }
 
 func TestCheckoutSellsExactlyTheRemainingStock(t *testing.T) {

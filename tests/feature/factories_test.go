@@ -12,8 +12,8 @@ func TestEventFactoryDefaultsAndOverrides(t *testing.T) {
 	client := tests.New(t)
 
 	event := client.Create(factories.Event)
-	if event.Name == "" || event.PriceCents != 15000 || event.TotalTickets != 100 || event.RemainingTickets != 100 {
-		t.Fatalf("event = %+v, want a name, 15000 cents and 100/100 tickets", event)
+	if event.Name == "" || event.PriceCents != 15000 || event.TotalTickets != 1000 || event.RemainingTickets != 1000 {
+		t.Fatalf("event = %+v, want a name, 15000 cents and 1000/1000 tickets", event)
 	}
 
 	soldOut := client.Create(factories.Event, func(e *models.Event) {

@@ -17,7 +17,7 @@ func TestShowEventReturnsPublicData(t *testing.T) {
 		"id":                event.ID,
 		"name":              event.Name,
 		"price_cents":       15000,
-		"remaining_tickets": 100,
+		"remaining_tickets": 1000,
 	})
 }
 

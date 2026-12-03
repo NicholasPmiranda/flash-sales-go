@@ -90,7 +90,7 @@ func TestResetRejectsInvalidTotalTickets(t *testing.T) {
 	}
 
 	client.AssertDatabaseCount("orders", 1).
-		AssertDatabaseHas("events", map[string]any{"id": event.ID, "total_tickets": 100, "remaining_tickets": 98})
+		AssertDatabaseHas("events", map[string]any{"id": event.ID, "total_tickets": 1000, "remaining_tickets": 98})
 }
 
 func TestResetAllowsRepurchaseWithSameEmail(t *testing.T) {
@@ -103,5 +103,5 @@ func TestResetAllowsRepurchaseWithSameEmail(t *testing.T) {
 	client.PostJSON(resetURL, nil).AssertOK()
 
 	client.PostJSON(checkoutURL, checkout(event.ID, "ana@example.com", 2)).AssertCreated()
-	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 98})
+	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 998})
 }

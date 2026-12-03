@@ -3,7 +3,7 @@ package models
 import "time"
 
 // DefaultTotalTickets is the stock the event starts with, shared by the seeder and the reset.
-const DefaultTotalTickets = 100
+const DefaultTotalTickets = 1000
 
 type Event struct {
 	ID               int64     `json:"id"`

@@ -14,26 +14,26 @@ func TestStatsWithoutOrders(t *testing.T) {
 	event := client.Create(factories.Event)
 
 	client.GetJSON(statsURL(event.ID)).AssertOK().AssertExactJSON(map[string]any{
-		"total_tickets":     100,
+		"total_tickets":     1000,
 		"sold_tickets":      0,
 		"orders_count":      0,
-		"remaining_tickets": 100,
+		"remaining_tickets": 1000,
 	})
 }
 
 func TestStatsSumsQuantitiesAndCountsOrders(t *testing.T) {
 	client := tests.New(t)
 	event := client.Create(factories.Event, func(e *models.Event) {
-		e.RemainingTickets = 95
+		e.RemainingTickets = 995
 	})
 	client.Create(factories.Order.For("event", event), withQuantity(2))
 	client.Create(factories.Order.For("event", event), withQuantity(3))
 
 	client.GetJSON(statsURL(event.ID)).AssertOK().AssertExactJSON(map[string]any{
-		"total_tickets":     100,
+		"total_tickets":     1000,
 		"sold_tickets":      5,
 		"orders_count":      2,
-		"remaining_tickets": 95,
+		"remaining_tickets": 995,
 	})
 }
 

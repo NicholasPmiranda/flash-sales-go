@@ -58,7 +58,7 @@ func TestCheckoutDuplicateEmailReturns409(t *testing.T) {
 		AssertExactJSON(alreadyPurchasedBody)
 
 	client.AssertDatabaseCount("orders", 1).
-		AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 98})
+		AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 998})
 }
 
 func TestCheckoutDuplicateEmailWinsOverSoldOut(t *testing.T) {

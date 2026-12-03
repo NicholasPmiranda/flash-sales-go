@@ -122,6 +122,6 @@ func TestCheckoutValidationDoesNotTouchStock(t *testing.T) {
 
 	client.PostJSON(checkoutURL, checkout(event.ID, "bad", 0)).AssertUnprocessable()
 
-	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 100}).
+	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 1000}).
 		AssertDatabaseCount("orders", 0)
 }

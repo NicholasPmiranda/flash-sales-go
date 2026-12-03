@@ -17,8 +17,8 @@ func TestDatabaseSeederCreatesTheEvent(t *testing.T) {
 		"id":                1,
 		"name":              "Beer and Code Conf 2026",
 		"price_cents":       15000,
-		"total_tickets":     100,
-		"remaining_tickets": 100,
+		"total_tickets":     1000,
+		"remaining_tickets": 1000,
 	})
 	client.AssertDatabaseEmpty("users")
 }
