@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"testing"
+	"time"
 
 	"app/database/factories"
 	"app/models"
@@ -19,10 +20,11 @@ func TestResetWithTotalTickets(t *testing.T) {
 	client.Create(factories.Order.For("event", event), withQuantity(3))
 
 	client.PostJSON(resetURL, map[string]any{"total_tickets": 100}).AssertOK().AssertExactJSON(map[string]any{
-		"total_tickets":     100,
-		"sold_tickets":      0,
-		"orders_count":      0,
-		"remaining_tickets": 100,
+		"total_tickets":      100,
+		"sold_tickets":       0,
+		"orders_count":       0,
+		"remaining_tickets":  100,
+		"payment_latency_ms": 0,
 	})
 
 	client.AssertDatabaseCount("orders", 0).
@@ -104,4 +106,43 @@ func TestResetAllowsRepurchaseWithSameEmail(t *testing.T) {
 
 	client.PostJSON(checkoutURL, checkout(event.ID, "ana@example.com", 2)).AssertCreated()
 	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 998})
+}
+
+func TestResetSetsPaymentLatencyUntilTheNextReset(t *testing.T) {
+	client := tests.New(t)
+	event := client.Create(factories.Event)
+
+	client.PostJSON(resetURL, map[string]any{"payment_latency_ms": 120}).AssertOK().
+		AssertJSONPath("payment_latency_ms", 120)
+	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "payment_latency_ms": 120})
+
+	client.PostJSON(resetURL, map[string]any{}).AssertOK().
+		AssertJSONPath("payment_latency_ms", 0)
+	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "payment_latency_ms": nil})
+}
+
+func TestResetRejectsInvalidPaymentLatency(t *testing.T) {
+	client := tests.New(t)
+	event := client.Create(factories.Event)
+
+	for _, latency := range []any{-1, 10001, 1.5, "abc"} {
+		client.PostJSON(resetURL, map[string]any{"payment_latency_ms": latency}).
+			AssertUnprocessable().
+			AssertInvalid("payment_latency_ms")
+	}
+
+	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "payment_latency_ms": nil})
+}
+
+func TestCheckoutWaitsThePaymentLatencySetByReset(t *testing.T) {
+	client := tests.New(t)
+	event := client.Create(factories.Event)
+	client.PostJSON(resetURL, map[string]any{"payment_latency_ms": 150}).AssertOK()
+
+	started := time.Now()
+	client.PostJSON(checkoutURL, checkout(event.ID, "ana@example.com", 2)).AssertCreated()
+
+	if elapsed := time.Since(started); elapsed < 150*time.Millisecond {
+		t.Fatalf("checkout took %v, want at least 150ms", elapsed)
+	}
 }
