@@ -20,6 +20,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"INERTIA_SSR":          "false",
 			"MAIL_MAILER":          "log",
 			"OTEL_SDK_DISABLED":    "true",
+			"PAYMENT_LATENCY_MS":   "0",
 			"QUEUE_CONNECTION":     "sync",
 			"SEARCH_ENGINE":        "database",
 			"SESSION_DRIVER":       "memory",

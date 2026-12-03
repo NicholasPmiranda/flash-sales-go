@@ -4,8 +4,9 @@ import (
 	"context"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
 
-	"app/database/factories"
 	"app/models"
 )
 
@@ -14,12 +15,15 @@ var All = []laravel.Seeder{
 }
 
 func database(ctx context.Context) error {
-	// _, err := factories.User.CreateMany(ctx, 10)
-
-	_, err := factories.User.Create(ctx, func(user *models.User) {
-		user.Name = "Test User"
-		user.Email = "test@example.com"
-	})
+	_, _, err := model.UpdateOrCreate[models.Event](ctx,
+		db.Values{"id": 1},
+		db.Values{
+			"name":              "Beer and Code Conf 2026",
+			"price_cents":       15000,
+			"total_tickets":     models.DefaultTotalTickets,
+			"remaining_tickets": models.DefaultTotalTickets,
+		},
+	)
 
 	return err
 }
