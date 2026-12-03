@@ -1,16 +1,14 @@
 package routes
 
 import (
-	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
-	"go.laravel.com/web"
+
+	"app/handlers/events"
+	"app/handlers/events/stats"
 )
 
 func API(route *routing.Router, cfg *config.Config) {
-	route.Get("/version", version)
-}
-
-func version(*web.Request) *web.Response {
-	return web.JSON(map[string]string{"laravel": laravel.Version})
+	route.Get("/events/{event}", events.Show)
+	route.Get("/events/{event}/stats", stats.Show)
 }
