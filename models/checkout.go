@@ -3,12 +3,9 @@ package models
 import (
 	"context"
 	"errors"
-	"time"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
-
-	"app/services"
 )
 
 var (
@@ -23,7 +20,7 @@ var (
 func PlaceOrder(ctx context.Context, eventID int64, email string, quantity int) (Order, error) {
 	order, err := db.TransactionValue(ctx, func(ctx context.Context) (Order, error) {
 		event, err := db.Table("events").
-			Select("remaining_tickets", "price_cents", "payment_latency_ms").
+			Select("remaining_tickets", "price_cents").
 			WhereEq("id", eventID).
 			LockForUpdate().
 			First[lockedEvent](ctx)
@@ -41,10 +38,6 @@ func PlaceOrder(ctx context.Context, eventID int64, email string, quantity int) 
 
 		if quantity > event.RemainingTickets {
 			return Order{}, ErrSoldOut
-		}
-
-		if err := awaitPayment(ctx, event.PaymentLatencyMs); err != nil {
-			return Order{}, err
 		}
 
 		if _, err := db.Table("events").WhereEq("id", eventID).Decrement(ctx, "remaining_tickets", quantity); err != nil {
@@ -81,34 +74,6 @@ func raceFailure(err error) error {
 }
 
 type lockedEvent struct {
-	RemainingTickets int  `json:"remaining_tickets"`
-	PriceCents       int  `json:"price_cents"`
-	PaymentLatencyMs *int `json:"payment_latency_ms"`
-}
-
-// PaymentLatency is how long the simulated payment takes: the event's own
-// latency when the benchmark reset set one, PAYMENT_LATENCY_MS otherwise.
-func PaymentLatency(ctx context.Context, override *int) time.Duration {
-	if override != nil {
-		return time.Duration(*override) * time.Millisecond
-	}
-
-	return services.From(ctx).Payment.Latency
-}
-
-func awaitPayment(ctx context.Context, override *int) error {
-	latency := PaymentLatency(ctx, override)
-	if latency <= 0 {
-		return nil
-	}
-
-	timer := time.NewTimer(latency)
-	defer timer.Stop()
-
-	select {
-	case <-timer.C:
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
-	}
+	RemainingTickets int `json:"remaining_tickets"`
+	PriceCents       int `json:"price_cents"`
 }

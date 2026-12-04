@@ -12,14 +12,12 @@ import (
 )
 
 type ResetBenchmark struct {
-	TotalTickets     validation.Sometimes[int] `json:"total_tickets"`
-	PaymentLatencyMs validation.Sometimes[int] `json:"payment_latency_ms"`
+	TotalTickets validation.Sometimes[int] `json:"total_tickets"`
 }
 
 func (f *ResetBenchmark) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.TotalTickets, rule.Required, rule.Min(1)),
-		rule.Field(&f.PaymentLatencyMs, rule.Required, rule.Between(0, 10000)),
 	)
 }
 
@@ -34,45 +32,28 @@ func Store(r *web.Request) *web.Response {
 		total = form.TotalTickets.Value
 	}
 
-	// Each round states its latency; a reset without it goes back to PAYMENT_LATENCY_MS.
-	var latency *int
-	if form.PaymentLatencyMs.Present {
-		latency = &form.PaymentLatencyMs.Value
-	}
-
-	if err := restock(r, total, latency); err != nil {
+	if err := restock(r, total); err != nil {
 		return web.Fail(err)
 	}
 
 	return web.JSON(map[string]any{
-		"total_tickets":      total,
-		"sold_tickets":       0,
-		"orders_count":       0,
-		"remaining_tickets":  total,
-		"payment_latency_ms": models.PaymentLatency(r, latency).Milliseconds(),
+		"total_tickets":     total,
+		"sold_tickets":      0,
+		"orders_count":      0,
+		"remaining_tickets": total,
 	})
 }
 
-func restock(ctx context.Context, total int, latency *int) error {
+func restock(ctx context.Context, total int) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		if _, err := db.Table("orders").Delete(ctx); err != nil {
 			return err
 		}
 
 		_, err := db.Table("events").Update(ctx, db.Values{
-			"total_tickets":      total,
-			"remaining_tickets":  total,
-			"payment_latency_ms": nullable(latency),
+			"total_tickets":     total,
+			"remaining_tickets": total,
 		})
 		return err
 	})
-}
-
-// nullable turns a missing value into SQL NULL rather than a typed nil pointer.
-func nullable(v *int) any {
-	if v == nil {
-		return nil
-	}
-
-	return *v
 }

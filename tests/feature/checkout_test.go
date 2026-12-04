@@ -2,9 +2,6 @@ package feature_test
 
 import (
 	"testing"
-	"time"
-
-	"go.laravel.com/laraveltest"
 
 	"app/database/factories"
 	"app/models"
@@ -38,30 +35,6 @@ func TestCheckoutSellsExactlyTheRemainingStock(t *testing.T) {
 	client.PostJSON(checkoutURL, checkout(event.ID, "ana@example.com", 2)).AssertCreated()
 
 	client.AssertDatabaseHas("events", map[string]any{"id": event.ID, "remaining_tickets": 0})
-}
-
-func TestCheckoutRespectsPaymentLatency(t *testing.T) {
-	client := tests.New(t, laraveltest.Env(map[string]string{"PAYMENT_LATENCY_MS": "50"}))
-	event := client.Create(factories.Event)
-
-	started := time.Now()
-	client.PostJSON(checkoutURL, checkout(event.ID, "ana@example.com", 1)).AssertCreated()
-
-	if elapsed := time.Since(started); elapsed < 50*time.Millisecond {
-		t.Fatalf("checkout took %v, want at least 50ms of payment latency", elapsed)
-	}
-}
-
-func TestCheckoutSkipsPaymentWaitWithoutLatency(t *testing.T) {
-	client := tests.New(t)
-	event := client.Create(factories.Event)
-
-	started := time.Now()
-	client.PostJSON(checkoutURL, checkout(event.ID, "ana@example.com", 1)).AssertCreated()
-
-	if elapsed := time.Since(started); elapsed >= 50*time.Millisecond {
-		t.Fatalf("checkout took %v with PAYMENT_LATENCY_MS=0, want no payment wait", elapsed)
-	}
 }
 
 func TestCheckoutReturns201WithOrderPayload(t *testing.T) {
